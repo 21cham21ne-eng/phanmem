@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="vi"><head><script>window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260717-05-8209e4e"}');</script><script src="/_sdk/f432b76fb310b513.telemetry_sdk.js" integrity="sha512-9FJQ55EKmmqhyyik8BhrMVfm0+iYYfb8uOlRsjtkxJMEI97qOVEI4PnHohDjQAtvAep0IOEpdQ64eki0sz62ug=="></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Lý Bán Hàng</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/b7bbbe551ba4f8f5.editing_sdk.js" integrity="sha512-h06pMz6KcVo4Wjvoggb4sS5DZpb55bTriAzBmA0YwbkBA3z2ZXl8CBEbCWT+/fAsm0SwDejJ7jJHOZsLZKqPoQ=="></script>
+  <style>
+    * { font-family: 'DM Sans', sans-serif; }
+    .dark { --bg: #1a1a2e; --card: #16213e; --text: #e0e0e0; --border: #2a2a4a; --hover: rgba(255,255,255,0.05); }
+    .light { --bg: #f0f4f8; --card: #ffffff; --text: #1e293b; --border: #e2e8f0; --hover: rgba(0,0,0,0.02); }
+    body { background: var(--bg); color: var(--text); transition: background 0.3s, color 0.3s; }
+    .card { background: var(--card); border: 1px solid var(--border); }
+    .sidebar { background: linear-gradient(180deg, #1e40af, #2563eb); }
+    .sidebar-item { transition: all 0.2s; }
+    .sidebar-item:hover, .sidebar-item.active { background: rgba(255,255,255,0.15); }
+    .toast { animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .modal-overlay { animation: fadeIn 0.2s; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .page { display: none; }
+    .page.active { display: block; }
+    input, select, textarea { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    table { width: 100%; }
+    th { cursor: pointer; user-select: none; }
+    .profit-high { color: #16a34a; }
+    .profit-mid { color: #ca8a04; }
+    .profit-loss { color: #dc2626; }
+    .tab-btn { transition: all 0.2s; }
+    .tab-btn.active { background: #2563eb; color: white; }
+    .low-stock { background: #fef2f2; }
+    .dark .low-stock { background: rgba(220,38,38,0.1); }
+    .account-card { transition: all 0.2s; cursor: pointer; }
+    .account-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+    .lock-screen { backdrop-filter: blur(8px); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .status-active { background: #16a34a; }
+    .status-inactive { background: #dc2626; }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); position: fixed; z-index: 50; }
+      .sidebar.open { transform: translateX(0); }
+      main { margin-left: 0 !important; }
+      .mobile-menu-btn { display: flex !important; }
+    }
+    .mobile-menu-btn { display: none; }
+    .dark .bg-blue-50 { background: rgba(37,99,235,0.1) !important; }
+    .dark .bg-green-50 { background: rgba(22,163,74,0.1) !important; }
+    .dark .bg-red-50 { background: rgba(220,38,38,0.1) !important; }
+    .dark .bg-purple-50 { background: rgba(147,51,234,0.1) !important; }
+    .dark .bg-amber-50 { background: rgba(202,138,4,0.1) !important; }
+    .dark .hover\:bg-blue-50\/50:hover { background: rgba(37,99,235,0.05) !important; }
+    .dark .hover\:bg-gray-50:hover { background: rgba(255,255,255,0.05) !important; }
+  </style>
+  <script src="/_sdk/e3937a0574eb2d69.data_sdk.js" type="text/javascript" integrity="sha512-xbp/ACqEQy1aDxYMtXTrR3y5MUbzxuggRR/9sD48Gl4VhLMMCiAHsxMaFV6DTdeBpR6ymF+t2zhPKYkWM3+Jfw=="></script>
+  <script src="/_sdk/9432170dbd2ae0df.resizing_sdk.js" type="text/javascript" integrity="sha512-FeT+58sb1f9ejWPWFjCbJvTT+SDwGV+ngrHUnlO7TWEOoqwOLj6p256kO3vOL7DIWl1cIgrobiof8v2bOigwPg=="></script>
+ </head>
+ <body data-template-id="__page-root" class="light min-h-screen" style="background: rgb(217, 217, 217);">
+  <!-- ACCOUNT SELECT SCREEN -->
+  <div id="account-screen" class="min-h-screen flex flex-col items-center justify-center p-6">
+   <div class="text-center mb-8">
+    <h1 data-template-id="app-title" class="canva-text text-3xl font-bold text-blue-700 mb-2" style="color: rgb(29, 78, 216); font-weight: 700; font-style: normal; font-size: 30px;">Quản Lý Bán Hàng</h1>
+    <p data-template-id="select-account-label" class="canva-text text-gray-500" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Chọn tài khoản để tiếp tục</p>
+   </div>
+   <div id="account-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-w-3xl w-full"></div>
+  </div><!-- LOCK SCREEN -->
+  <div id="lock-screen" class="fixed inset-0 bg-black/60 lock-screen z-[100] hidden flex flex-col items-center justify-center p-6">
+   <div class="card rounded-3xl p-8 max-w-md w-full text-center">
+    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+     <i data-lucide="lock" class="w-8 h-8"></i>
+    </div>
+    <h2 data-template-id="lock-title" class="canva-text text-xl font-bold mb-2" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Màn hình đã khóa</h2>
+    <p data-template-id="lock-subtitle" class="canva-text text-sm text-gray-500 mb-6" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 15px;">Chọn tài khoản để mở khóa</p>
+    <div id="lock-account-list" class="grid grid-cols-2 gap-3"></div>
+   </div>
+  </div><!-- MAIN APP -->
+  <div id="main-app" class="hidden min-h-screen flex">
+   <button class="mobile-menu-btn fixed top-4 left-4 z-50 bg-blue-600 text-white w-10 h-10 rounded-xl items-center justify-center shadow-lg" onclick="toggleSidebar()"><i data-lucide="menu" class="w-5 h-5"></i></button>
+   <aside class="sidebar w-64 min-h-screen p-4 text-white flex-shrink-0 fixed left-0 top-0 bottom-0 z-40 overflow-y-auto" id="sidebar">
+    <div class="mb-4 px-3 pt-2">
+     <h1 data-template-id="sidebar-title" class="canva-text text-xl font-bold" style="color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 20px;">Quản Lý Bán Hàng</h1>
+    </div>
+    <div class="px-3 mb-4">
+     <div class="flex items-center gap-2 bg-white/10 rounded-xl px-3 py-2">
+      <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center text-sm font-bold" id="sidebar-avatar"></div>
+      <div class="flex-1 min-w-0">
+       <p class="text-sm font-medium truncate" id="sidebar-user-name"></p>
+       <p class="text-xs opacity-70 truncate" id="sidebar-user-role"></p>
+      </div><button class="text-white/70 hover:text-white" onclick="lockApp()" title="Khóa"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+     </div>
+    </div>
+    <nav class="space-y-1" id="sidebar-nav"></nav>
+   </aside>
+   <main class="ml-64 flex-1 p-6 w-full" id="main-content">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+     <h2 data-template-id="dashboard-title" class="canva-text text-2xl font-bold mb-6" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Dashboard</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" id="kpi-cards"></div>
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-4">Doanh thu 7 ngày gần nhất</h3>
+       <canvas id="revenue-chart" height="200"></canvas>
+      </div>
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-4">Đơn hàng gần đây</h3>
+       <div id="recent-orders" class="space-y-2 max-h-[200px] overflow-y-auto"></div>
+      </div>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-4">Cảnh báo tồn kho thấp</h3>
+       <div id="low-stock-alert" class="space-y-2"></div>
+      </div>
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-4">Khách hàng mới trong tháng</h3>
+       <div id="new-customers-month" class="space-y-2"></div>
+      </div>
+     </div>
+    </div><!-- PRODUCTS -->
+    <div class="page" id="page-products">
+     <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
+      <h2 data-template-id="products-title" class="canva-text text-2xl font-bold" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Quản lý sản phẩm</h2><button class="bg-blue-600 text-white px-4 py-2 rounded-xl font-medium hover:bg-blue-700 transition" onclick="showProductModal()"><i data-lucide="plus" class="w-4 h-4 inline"></i> Thêm sản phẩm</button>
+     </div>
+     <div class="card rounded-2xl p-4 mb-4 flex gap-3 flex-wrap">
+      <input type="text" placeholder="Tìm kiếm sản phẩm..." class="flex-1 min-w-[200px] px-4 py-2 rounded-xl" id="product-search" oninput="debounce(renderProducts,300)()"> <select id="product-category-filter" class="px-4 py-2 rounded-xl" onchange="renderProducts()"><option value="">Tất cả loại</option></select>
+     </div>
+     <div class="card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+       <table class="text-sm">
+        <thead class="bg-blue-50">
+         <tr>
+          <th class="px-4 py-3 text-left" onclick="sortProducts('name')">Tên SP ↕</th>
+          <th class="px-4 py-3 text-left">Loại</th>
+          <th class="px-4 py-3 text-left">Đơn vị</th>
+          <th class="px-4 py-3 text-right" onclick="sortProducts('importPrice')">Giá nhập ↕</th>
+          <th class="px-4 py-3 text-right" onclick="sortProducts('cost')">Cost ↕</th>
+          <th class="px-4 py-3 text-right" onclick="sortProducts('sellPrice')">Giá bán ↕</th>
+          <th class="px-4 py-3 text-right" onclick="sortProducts('profit')">Lợi nhuận ↕</th>
+          <th class="px-4 py-3 text-right">%</th>
+          <th class="px-4 py-3 text-right" onclick="sortProducts('stock')">Tồn ↕</th>
+          <th class="px-4 py-3 text-center">Thao tác</th>
+         </tr>
+        </thead>
+        <tbody id="product-table-body"></tbody>
+       </table>
+      </div>
+      <div class="flex justify-between items-center p-4" id="product-pagination"></div>
+     </div>
+    </div><!-- CUSTOMERS -->
+    <div class="page" id="page-customers">
+     <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
+      <h2 data-template-id="customers-title" class="canva-text text-2xl font-bold" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Quản lý khách hàng</h2><button class="bg-blue-600 text-white px-4 py-2 rounded-xl font-medium hover:bg-blue-700 transition" onclick="showCustomerModal()"><i data-lucide="plus" class="w-4 h-4 inline"></i> Thêm khách</button>
+     </div>
+     <div class="card rounded-2xl p-4 mb-4 flex gap-3 flex-wrap">
+      <input type="text" placeholder="Tìm theo tên, SĐT..." class="flex-1 min-w-[200px] px-4 py-2 rounded-xl" id="customer-search" oninput="debounce(renderCustomers,300)()"> <select id="customer-source-filter" class="px-4 py-2 rounded-xl" onchange="renderCustomers()"><option value="">Tất cả nguồn</option></select>
+     </div>
+     <div class="card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+       <table class="text-sm">
+        <thead class="bg-blue-50">
+         <tr>
+          <th class="px-4 py-3 text-left">Tên</th>
+          <th class="px-4 py-3 text-left">SĐT</th>
+          <th class="px-4 py-3 text-left">Email</th>
+          <th class="px-4 py-3 text-left">Nguồn</th>
+          <th class="px-4 py-3 text-left">Địa chỉ</th>
+          <th class="px-4 py-3 text-right">Số đơn</th>
+          <th class="px-4 py-3 text-right">Tổng mua</th>
+          <th class="px-4 py-3 text-center">Thao tác</th>
+         </tr>
+        </thead>
+        <tbody id="customer-table-body"></tbody>
+       </table>
+      </div>
+      <div class="flex justify-between items-center p-4" id="customer-pagination"></div>
+     </div>
+    </div><!-- ORDERS -->
+    <div class="page" id="page-orders">
+     <h2 data-template-id="orders-title" class="canva-text text-2xl font-bold mb-6" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Tạo đơn hàng</h2>
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-4">Thông tin đơn hàng</h3>
+       <div class="space-y-3">
+        <div>
+         <label class="text-sm font-medium" for="order-customer">Khách hàng</label> <select id="order-customer" class="w-full px-4 py-2 rounded-xl mt-1"></select>
+        </div>
+        <div>
+         <label class="text-sm font-medium">Thêm sản phẩm</label>
+         <div class="flex gap-2 mt-1">
+          <select id="order-product-select" class="flex-1 px-4 py-2 rounded-xl"></select> <input type="number" id="order-item-qty" value="1" min="1" class="w-20 px-3 py-2 rounded-xl" placeholder="SL"> <button class="bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-sm font-medium" onclick="addOrderItem()">+ Thêm</button>
+         </div>
+        </div>
+        <div id="order-items" class="space-y-2"></div>
+        <div class="grid grid-cols-2 gap-3">
+         <div><label class="text-xs" for="order-discount">Giảm giá</label><input type="number" id="order-discount" value="0" min="0" class="w-full px-3 py-2 rounded-xl mt-1" oninput="calcOrder()">
+         </div>
+         <div><label class="text-xs" for="order-ship">Phí ship</label><input type="number" id="order-ship" value="0" min="0" class="w-full px-3 py-2 rounded-xl mt-1" oninput="calcOrder()">
+         </div>
+         <div><label class="text-xs" for="order-vat">VAT %</label><input type="number" id="order-vat" value="0" min="0" max="100" class="w-full px-3 py-2 rounded-xl mt-1" oninput="calcOrder()">
+         </div>
+         <div><label class="text-xs" for="order-payment">Phương thức TT</label><select id="order-payment" class="w-full px-3 py-2 rounded-xl mt-1"><option value="cash">Tiền mặt</option><option value="transfer">Chuyển khoản</option><option value="cod">COD</option></select>
+         </div>
+        </div>
+        <div><label class="text-xs" for="order-note">Ghi chú đơn</label><textarea id="order-note" class="w-full px-3 py-2 rounded-xl mt-1" rows="2"></textarea>
+        </div>
+       </div>
+      </div>
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-4">Tổng kết</h3>
+       <div class="space-y-3 text-sm">
+        <div class="flex justify-between"><span>Tổng SP:</span><span id="os-subtotal">0</span>
+        </div>
+        <div class="flex justify-between"><span>Giảm giá:</span><span id="os-discount">0</span>
+        </div>
+        <div class="flex justify-between"><span>Phí ship:</span><span id="os-ship">0</span>
+        </div>
+        <div class="flex justify-between"><span>VAT:</span><span id="os-vat">0</span>
+        </div>
+        <hr>
+        <div class="flex justify-between font-bold text-lg"><span>Khách trả:</span><span id="os-total">0</span>
+        </div>
+        <div class="flex justify-between text-green-600 font-medium"><span>Lợi nhuận:</span><span id="os-profit">0</span>
+        </div>
+       </div><button class="w-full mt-6 bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition" onclick="submitOrder()">Tạo đơn hàng</button>
+      </div>
+     </div>
+     <div class="card rounded-2xl mt-6 overflow-hidden">
+      <div class="flex justify-between items-center p-4 flex-wrap gap-2">
+       <h3 class="font-semibold">Lịch sử đơn hàng</h3>
+       <div class="flex gap-2 flex-wrap">
+        <input type="date" id="order-filter-from" class="px-3 py-1 rounded-lg text-sm" onchange="renderOrderHistory()"> <input type="date" id="order-filter-to" class="px-3 py-1 rounded-lg text-sm" onchange="renderOrderHistory()"> <select id="order-status-filter" class="px-3 py-1 rounded-lg text-sm" onchange="renderOrderHistory()"><option value="">Tất cả</option><option value="completed">Hoàn thành</option><option value="cancelled">Đã hủy</option></select>
+       </div>
+      </div>
+      <div class="overflow-x-auto">
+       <table class="text-sm">
+        <thead class="bg-blue-50">
+         <tr>
+          <th class="px-4 py-3 text-left">Mã đơn</th>
+          <th class="px-4 py-3 text-left">Khách</th>
+          <th class="px-4 py-3 text-left">Ngày</th>
+          <th class="px-4 py-3 text-left">TT</th>
+          <th class="px-4 py-3 text-left">Trạng thái</th>
+          <th class="px-4 py-3 text-right">Tổng</th>
+          <th class="px-4 py-3 text-right">Lợi nhuận</th>
+          <th class="px-4 py-3 text-center">Thao tác</th>
+         </tr>
+        </thead>
+        <tbody id="order-history-body"></tbody>
+       </table>
+      </div>
+      <div class="flex justify-between items-center p-4" id="order-history-pagination"></div>
+     </div>
+    </div><!-- INVENTORY -->
+    <div class="page" id="page-inventory">
+     <h2 data-template-id="inventory-title" class="canva-text text-2xl font-bold mb-6" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Quản lý tồn kho</h2>
+     <div class="card rounded-2xl p-4 mb-4 flex gap-3 flex-wrap items-center">
+      <input type="text" placeholder="Tìm sản phẩm..." class="flex-1 min-w-[200px] px-4 py-2 rounded-xl" id="inv-search" oninput="debounce(renderInventory,300)()"> <select id="inv-stock-filter" class="px-4 py-2 rounded-xl" onchange="renderInventory()"><option value="">Tất cả</option><option value="low">Tồn thấp (≤5)</option><option value="out">Hết hàng</option><option value="ok">Còn hàng</option></select>
+     </div>
+     <div class="card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+       <table class="text-sm">
+        <thead class="bg-blue-50">
+         <tr>
+          <th class="px-4 py-3 text-left">Sản phẩm</th>
+          <th class="px-4 py-3 text-left">Mã</th>
+          <th class="px-4 py-3 text-right">Tồn hiện tại</th>
+          <th class="px-4 py-3 text-right">Giá trị tồn</th>
+          <th class="px-4 py-3 text-center">Nhập thêm</th>
+         </tr>
+        </thead>
+        <tbody id="inv-table-body"></tbody>
+       </table>
+      </div>
+     </div>
+     <div class="card rounded-2xl p-6 mt-6">
+      <h3 class="font-semibold mb-4">Tổng quan tồn kho</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="inv-summary"></div>
+     </div>
+    </div><!-- ACCOUNTS -->
+    <div class="page" id="page-accounts">
+     <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
+      <h2 data-template-id="accounts-title" class="canva-text text-2xl font-bold" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Quản lý tài khoản</h2><button class="bg-blue-600 text-white px-4 py-2 rounded-xl font-medium hover:bg-blue-700 transition" onclick="showAccountModal()"><i data-lucide="plus" class="w-4 h-4 inline"></i> Thêm tài khoản</button>
+     </div>
+     <div class="card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+       <table class="text-sm">
+        <thead class="bg-blue-50">
+         <tr>
+          <th class="px-4 py-3 text-left">Họ tên</th>
+          <th class="px-4 py-3 text-left">Email</th>
+          <th class="px-4 py-3 text-left">SĐT</th>
+          <th class="px-4 py-3 text-left">Bộ phận</th>
+          <th class="px-4 py-3 text-left">Vai trò</th>
+          <th class="px-4 py-3 text-center">Trạng thái</th>
+          <th class="px-4 py-3 text-center">Thao tác</th>
+         </tr>
+        </thead>
+        <tbody id="account-table-body"></tbody>
+       </table>
+      </div>
+     </div>
+    </div><!-- LOGS -->
+    <div class="page" id="page-logs">
+     <h2 data-template-id="logs-title" class="canva-text text-2xl font-bold mb-6" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Nhật ký hoạt động</h2>
+     <div class="card rounded-2xl p-4 mb-4 flex gap-3 flex-wrap">
+      <select id="log-user-filter" class="px-4 py-2 rounded-xl" onchange="renderLogs()"><option value="">Tất cả nhân viên</option></select> <input type="date" id="log-date-filter" class="px-4 py-2 rounded-xl" onchange="renderLogs()"> <button class="bg-gray-200 text-gray-700 px-3 py-2 rounded-xl text-sm" onclick="document.getElementById('log-date-filter').value='';document.getElementById('log-user-filter').value='';renderLogs()">Xóa bộ lọc</button>
+     </div>
+     <div class="card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+       <table class="text-sm">
+        <thead class="bg-blue-50">
+         <tr>
+          <th class="px-4 py-3 text-left">Thời gian</th>
+          <th class="px-4 py-3 text-left">Người thực hiện</th>
+          <th class="px-4 py-3 text-left">Hành động</th>
+          <th class="px-4 py-3 text-left">Chi tiết</th>
+         </tr>
+        </thead>
+        <tbody id="log-table-body"></tbody>
+       </table>
+      </div>
+      <div class="flex justify-between items-center p-4" id="log-pagination"></div>
+     </div>
+    </div><!-- REPORTS -->
+    <div class="page" id="page-reports">
+     <h2 data-template-id="reports-title" class="canva-text text-2xl font-bold mb-6" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Báo cáo</h2>
+     <div class="flex gap-2 mb-6 flex-wrap">
+      <button class="tab-btn active px-4 py-2 rounded-xl text-sm font-medium" onclick="switchReportTab('overview',this)">Tổng quan</button> <button class="tab-btn px-4 py-2 rounded-xl text-sm font-medium" onclick="switchReportTab('products',this)">Sản phẩm</button> <button class="tab-btn px-4 py-2 rounded-xl text-sm font-medium" onclick="switchReportTab('customers',this)">Khách hàng</button> <button class="tab-btn px-4 py-2 rounded-xl text-sm font-medium" onclick="switchReportTab('profit',this)">Lợi nhuận</button>
+     </div>
+     <div id="report-overview">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+       <div class="card rounded-2xl p-6">
+        <h3 class="font-semibold mb-4">Doanh thu &amp; Lợi nhuận theo tháng</h3>
+        <canvas id="monthly-chart" height="200"></canvas>
+       </div>
+       <div class="card rounded-2xl p-6">
+        <h3 class="font-semibold mb-4">Phương thức thanh toán</h3>
+        <div id="payment-method-stats"></div>
+       </div>
+      </div>
+     </div>
+     <div id="report-products" class="hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+       <div class="card rounded-2xl p-6">
+        <h3 class="font-semibold mb-4">Top sản phẩm bán chạy</h3>
+        <div id="top-products"></div>
+       </div>
+       <div class="card rounded-2xl p-6">
+        <h3 class="font-semibold mb-4">Sản phẩm lợi nhuận cao nhất</h3>
+        <div id="top-profit-products"></div>
+       </div>
+      </div>
+     </div>
+     <div id="report-customers" class="hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+       <div class="card rounded-2xl p-6">
+        <h3 class="font-semibold mb-4">Top khách hàng</h3>
+        <div id="top-customers"></div>
+       </div>
+       <div class="card rounded-2xl p-6">
+        <h3 class="font-semibold mb-4">Nguồn khách hàng</h3>
+        <div id="customer-source-stats"></div>
+       </div>
+      </div>
+     </div>
+     <div id="report-profit" class="hidden">
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-4">Phân tích lợi nhuận</h3>
+       <div id="profit-analysis" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+     </div>
+    </div><!-- SETTINGS -->
+    <div class="page" id="page-settings">
+     <h2 data-template-id="settings-title" class="canva-text text-2xl font-bold mb-6" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Cài đặt</h2>
+     <div class="space-y-4 max-w-lg">
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-3">Giao diện</h3><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="dark-toggle" onchange="toggleDark()" class="w-5 h-5"><span>Dark Mode</span></label>
+      </div>
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-3">Thông tin cửa hàng</h3>
+       <div class="space-y-3">
+        <input type="text" id="store-name" placeholder="Tên cửa hàng" class="w-full px-3 py-2 rounded-xl"> <input type="text" id="store-phone" placeholder="SĐT cửa hàng" class="w-full px-3 py-2 rounded-xl"> <input type="text" id="store-address" placeholder="Địa chỉ" class="w-full px-3 py-2 rounded-xl"> <button class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium" onclick="saveStoreInfo()">Lưu thông tin</button>
+       </div>
+      </div>
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-3">Sao lưu &amp; Khôi phục</h3>
+       <div class="flex gap-3 flex-wrap">
+        <button class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium" onclick="backupData()">Backup JSON</button> <button class="bg-green-600 text-white px-4 py-2 rounded-xl text-sm font-medium" onclick="document.getElementById('restore-file').click()">Khôi phục</button> <input type="file" id="restore-file" class="hidden" accept=".json" onchange="restoreData(event)">
+       </div>
+      </div>
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-3">Xuất dữ liệu</h3>
+       <div class="flex gap-3 flex-wrap">
+        <button class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-medium" onclick="exportCSV()">Xuất CSV SP</button> <button class="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm font-medium" onclick="exportOrdersCSV()">Xuất CSV Đơn</button>
+       </div>
+      </div>
+      <div class="card rounded-2xl p-6">
+       <h3 class="font-semibold mb-3 text-red-600">Xóa dữ liệu</h3>
+       <p class="text-sm mb-3 opacity-70">Hành động này không thể hoàn tác</p><button class="bg-red-600 text-white px-4 py-2 rounded-xl text-sm font-medium" onclick="showClearDataConfirm()">Xóa toàn bộ dữ liệu</button>
+      </div>
+     </div>
+    </div><!-- EMAIL -->
+    <div class="page" id="page-email">
+     <h2 data-template-id="email-title" class="canva-text text-2xl font-bold mb-6" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Gửi email</h2>
+     <div class="card rounded-2xl p-6 max-w-2xl">
+      <form id="email-form" class="space-y-4">
+       <div><label for="email-to" class="text-sm font-medium">Địa chỉ người nhận</label><input id="email-to" type="email" required="" class="w-full px-4 py-2 rounded-xl mt-1" placeholder="email@example.com">
+       </div>
+       <div><label for="email-subject" class="text-sm font-medium">Tiêu đề</label><input id="email-subject" type="text" class="w-full px-4 py-2 rounded-xl mt-1" placeholder="Tiêu đề email">
+       </div>
+       <div><label for="email-body" class="text-sm font-medium">Nội dung</label><textarea id="email-body" rows="6" class="w-full px-4 py-2 rounded-xl mt-1" placeholder="Nhập nội dung email..."></textarea>
+       </div><button data-template-id="email-send-button" type="submit" class="canva-button bg-blue-600 text-white px-4 py-2 rounded-xl font-medium hover:bg-blue-700" style="background: rgb(37, 99, 235); color: rgb(255, 255, 255); font-weight: 600; font-style: normal; font-size: 15px;">Mở ứng dụng mail</button>
+      </form>
+     </div>
+    </div><!-- VIDEO -->
+    <div class="page" id="page-video">
+     <h2 data-template-id="video-title" class="canva-text text-2xl font-bold mb-6" style="color: rgb(30, 41, 59); font-weight: 700; font-style: normal; font-size: 23px;">Video hướng dẫn</h2>
+     <div class="card rounded-2xl p-4 max-w-4xl">
+      <div class="aspect-video rounded-xl overflow-hidden bg-black">
+       <iframe class="w-full h-full" src="https://drive.google.com/file/d/1dJtNjf8MFsEHhzgdj_0BjOh0YIWhkp2I/preview" title="Video hướng dẫn" allow="autoplay" allowfullscreen=""></iframe>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div><!-- MODAL -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 modal-overlay">
+   <div class="card rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6" id="modal-content"></div>
+  </div><!-- TOAST -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] space-y-2"></div>
+  <script>
+// === UTILITY ===
+const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+const fmt = n => new Intl.NumberFormat('vi-VN').format(n || 0);
+const now = () => new Date().toISOString().slice(0, 10);
+const nowFull = () => new Date().toISOString();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+let _debounceTimers = {};
+function debounce(fn, ms) {
+  return function() {
+    clearTimeout(_debounceTimers[fn.name]);
+    _debounceTimers[fn.name] = setTimeout(fn, ms);
+  };
+}
+
+// === DATA LAYER ===
+const DB = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); },
+  getObj(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } },
+  setObj(k, v) { localStorage.setItem(k, JSON.stringify(v)); },
+  accounts() { return this.get('accounts'); },
+  saveAccounts(d) { this.set('accounts', d); },
+  products() { return this.get('products'); },
+  saveProducts(d) { this.set('products', d); },
+  customers() { return this.get('customers'); },
+  saveCustomers(d) { this.set('customers', d); },
+  orders() { return this.get('orders'); },
+  saveOrders(d) { this.set('orders', d); },
+  logs() { return this.get('activityLogs'); },
+  saveLogs(d) { this.set('activityLogs', d); },
+  storeInfo() { return this.getObj('storeInfo'); },
+  saveStoreInfo(d) { this.setObj('storeInfo', d); }
+};
+
+// === PERMISSIONS ===
+const ALL_PERMISSIONS = ['dashboard','products','customers','orders','inventory','accounts','logs','reports','settings','email','video'];
+const ROLES = {
+  owner: { label: 'Chủ cửa hàng', permissions: ALL_PERMISSIONS },
+  manager: { label: 'Quản lý', permissions: ['dashboard','products','customers','orders','inventory','logs','reports'] },
+  sales: { label: 'NV Bán hàng', permissions: ['dashboard','products','customers','orders'] },
+  warehouse: { label: 'NV Kho', permissions: ['dashboard','products','inventory'] },
+  custom: { label: 'Tùy chỉnh', permissions: [] }
+};
+
+const NAV_ITEMS = [
+  { page: 'dashboard', icon: 'layout-dashboard', label: 'Dashboard' },
+  { page: 'products', icon: 'package', label: 'Sản phẩm' },
+  { page: 'customers', icon: 'users', label: 'Khách hàng' },
+  { page: 'orders', icon: 'file-text', label: 'Tạo đơn hàng' },
+  { page: 'inventory', icon: 'warehouse', label: 'Tồn kho' },
+  { page: 'accounts', icon: 'user-cog', label: 'Tài khoản' },
+  { page: 'logs', icon: 'history', label: 'Nhật ký' },
+  { page: 'reports', icon: 'bar-chart-3', label: 'Báo cáo' },
+  { page: 'settings', icon: 'settings', label: 'Cài đặt' },
+  { page: 'email', icon: 'mail', label: 'Gửi mail' },
+  { page: 'video', icon: 'play-circle', label: 'Video HD' },
+];
+
+// === ACTIVE USER & IDLE ===
+let activeUser = null;
+let idleTimer = null;
+const IDLE_TIMEOUT = 30 * 60 * 1000;
+
+function resetIdleTimer() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => lockApp(), IDLE_TIMEOUT);
+}
+
+function setupIdleDetection() {
+  ['mousemove','keydown','click','scroll','touchstart'].forEach(ev => {
+    document.addEventListener(ev, resetIdleTimer, { passive: true });
+  });
+  resetIdleTimer();
+}
+
+function getActivePerms() {
+  if (!activeUser) return [];
+  if (activeUser.role !== 'custom') return ROLES[activeUser.role]?.permissions || [];
+  return activeUser.permissions || [];
+}
+
+function hasPermission(perm) { return getActivePerms().includes(perm); }
+
+// === ACCOUNT SELECT SCREEN ===
+function renderAccountScreen() {
+  const accounts = DB.accounts().filter(a => a.status === 'active');
+  document.getElementById('account-list').innerHTML = accounts.map(a => {
+    const initials = a.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    const roleLabel = ROLES[a.role]?.label || 'Tùy chỉnh';
+    return `<div class="account-card card rounded-2xl p-5 text-center" onclick="selectAccount('${esc(a.id)}')">
+      <div class="w-14 h-14 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mx-auto mb-3 text-lg font-bold">${esc(initials)}</div>
+      <p class="font-semibold text-sm truncate">${esc(a.name)}</p>
+      <p class="text-xs opacity-60 mt-1">${esc(roleLabel)}</p>
+      <p class="text-xs opacity-50 mt-0.5">${esc(a.department || '')}</p>
+    </div>`;
+  }).join('') || '<p class="col-span-full text-center opacity-50">Chưa có tài khoản nào</p>';
+}
+
+function renderLockAccountList() {
+  const accounts = DB.accounts().filter(a => a.status === 'active');
+  document.getElementById('lock-account-list').innerHTML = accounts.map(a => {
+    const initials = a.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    return `<button class="card rounded-xl p-3 text-center hover:bg-blue-50 transition" onclick="selectAccount('${esc(a.id)}')">
+      <div class="w-10 h-10 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mx-auto mb-2 text-sm font-bold">${esc(initials)}</div>
+      <p class="text-xs font-medium truncate">${esc(a.name)}</p>
+    </button>`;
+  }).join('');
+}
+
+function selectAccount(id) {
+  const acc = DB.accounts().find(a => a.id === id);
+  if (!acc || acc.status !== 'active') return;
+  activeUser = acc;
+  localStorage.setItem('activeUserId', id);
+  addLog('Đăng nhập', `Tài khoản: ${acc.name}`);
+  enterApp();
+}
+
+function enterApp() {
+  document.getElementById('account-screen').classList.add('hidden');
+  document.getElementById('lock-screen').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('hidden');
+  document.getElementById('main-app').classList.add('flex');
+  updateSidebarUser();
+  buildSidebarNav();
+  setupIdleDetection();
+  const perms = getActivePerms();
+  const firstPage = perms[0] || 'dashboard';
+  navigate(firstPage);
+  lucide.createIcons();
+}
+
+function lockApp() {
+  clearTimeout(idleTimer);
+  addLog('Khóa màn hình', '');
+  activeUser = null;
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('flex');
+  document.getElementById('account-screen').classList.remove('hidden');
+  document.getElementById('lock-screen').classList.add('hidden');
+  renderAccountScreen();
+  lucide.createIcons();
+}
+
+function updateSidebarUser() {
+  if (!activeUser) return;
+  const initials = activeUser.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-user-name').textContent = activeUser.name;
+  document.getElementById('sidebar-user-role').textContent = ROLES[activeUser.role]?.label || 'Tùy chỉnh';
+}
+
+function buildSidebarNav() {
+  const perms = getActivePerms();
+  document.getElementById('sidebar-nav').innerHTML = NAV_ITEMS
+    .filter(item => perms.includes(item.page))
+    .map(item => `<button class="sidebar-item w-full text-left px-4 py-3 rounded-xl flex items-center gap-3" data-page="${item.page}" onclick="navigate('${item.page}')"><i data-lucide="${item.icon}" class="w-5 h-5"></i><span>${esc(item.label)}</span></button>`)
+    .join('');
+  lucide.createIcons();
+}
+
+// === ACTIVITY LOG ===
+function addLog(action, detail) {
+  const logs = DB.logs();
+  logs.unshift({ id: uid(), user: activeUser ? activeUser.name : 'Hệ thống', userId: activeUser ? activeUser.id : '', action, detail: detail || '', timestamp: nowFull() });
+  if (logs.length > 500) logs.length = 500;
+  DB.saveLogs(logs);
+}
+
+// === UI HELPERS ===
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${type === 'success' ? 'bg-green-500 text-white' : type === 'error' ? 'bg-red-500 text-white' : 'bg-blue-500 text-white'}`;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function showModal(html) { document.getElementById('modal-content').innerHTML = html; document.getElementById('modal-overlay').classList.remove('hidden'); }
+function hideModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+document.getElementById('modal-overlay').addEventListener('click', e => { if (e.target === e.currentTarget) hideModal(); });
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+document.getElementById('email-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const to = encodeURIComponent(document.getElementById('email-to').value.trim());
+  const subject = encodeURIComponent(document.getElementById('email-subject').value);
+  const body = encodeURIComponent(document.getElementById('email-body').value);
+  window.open(`mailto:${to}?subject=${subject}&body=${body}`, '_blank');
+});
+
+// === NAVIGATION ===
+let currentPage = 'dashboard';
+function navigate(page) {
+  if (!hasPermission(page)) return;
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  document.getElementById('sidebar').classList.remove('open');
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'products') renderProducts();
+  if (page === 'customers') renderCustomers();
+  if (page === 'orders') renderOrderPage();
+  if (page === 'inventory') renderInventory();
+  if (page === 'accounts') renderAccounts();
+  if (page === 'logs') renderLogs();
+  if (page === 'reports') renderReports();
+  if (page === 'settings') loadSettings();
+}
+
+// === ACCOUNTS MANAGEMENT ===
+function renderAccounts() {
+  const accounts = DB.accounts();
+  document.getElementById('account-table-body').innerHTML = accounts.map(a => {
+    const roleLabel = ROLES[a.role]?.label || 'Tùy chỉnh';
+    const statusClass = a.status === 'active' ? 'status-active' : 'status-inactive';
+    const statusText = a.status === 'active' ? 'Hoạt động' : 'Khóa';
+    return `<tr class="border-t border-[var(--border)]">
+      <td class="px-4 py-3 font-medium">${esc(a.name)}</td>
+      <td class="px-4 py-3 text-sm">${esc(a.email || '')}</td>
+      <td class="px-4 py-3 text-sm">${esc(a.phone || '')}</td>
+      <td class="px-4 py-3 text-sm">${esc(a.department || '')}</td>
+      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs ${a.role==='owner'?'bg-purple-100 text-purple-700':'bg-blue-100 text-blue-700'}">${esc(roleLabel)}</span></td>
+      <td class="px-4 py-3 text-center"><span class="status-dot ${statusClass}"></span> <span class="text-xs">${statusText}</span></td>
+      <td class="px-4 py-3 text-center space-x-1">
+        <button class="text-blue-600 hover:underline text-xs" onclick="editAccount('${esc(a.id)}')">Sửa</button>
+        <button class="text-orange-600 hover:underline text-xs" onclick="showPermModal('${esc(a.id)}')">Quyền</button>
+        <button class="text-red-600 hover:underline text-xs" onclick="confirmDeleteAccount('${esc(a.id)}')">Xóa</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" class="px-4 py-8 text-center opacity-50">Chưa có tài khoản</td></tr>';
+}
+
+function showAccountModal(acc) {
+  const a = acc || { name:'', email:'', phone:'', department:'', role:'sales', status:'active' };
+  const isEdit = !!acc;
+  const roleOptions = Object.entries(ROLES).map(([k,v]) => `<option value="${k}" ${a.role===k?'selected':''}>${esc(v.label)}</option>`).join('');
+  showModal(`<h3 class="text-lg font-bold mb-4">${isEdit?'Sửa':'Thêm'} tài khoản</h3>
+    <form onsubmit="saveAccount(event, ${isEdit?`'${a.id}'`:'null'})" class="space-y-3">
+      <input name="name" value="${esc(a.name)}" placeholder="Họ tên *" required class="w-full px-3 py-2 rounded-xl">
+      <input name="email" type="email" value="${esc(a.email||'')}" placeholder="Email" class="w-full px-3 py-2 rounded-xl">
+      <input name="phone" value="${esc(a.phone||'')}" placeholder="Số điện thoại" class="w-full px-3 py-2 rounded-xl">
+      <input name="department" value="${esc(a.department||'')}" placeholder="Bộ phận" class="w-full px-3 py-2 rounded-xl">
+      <select name="role" class="w-full px-3 py-2 rounded-xl">${roleOptions}</select>
+      <select name="status" class="w-full px-3 py-2 rounded-xl"><option value="active" ${a.status==='active'?'selected':''}>Hoạt động</option><option value="inactive" ${a.status==='inactive'?'selected':''}>Khóa</option></select>
+      <div class="flex gap-3"><button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-xl font-medium">Lưu</button><button type="button" onclick="hideModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium">Hủy</button></div>
+    </form>`);
+}
+
+function saveAccount(e, editId) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const name = f.get('name').trim();
+  if (!name) return toast('Vui lòng nhập họ tên', 'error');
+  const data = DB.accounts();
+  // Check duplicate name
+  const dup = data.find(x => x.name.toLowerCase() === name.toLowerCase() && x.id !== editId);
+  if (dup) return toast('Tên tài khoản đã tồn tại', 'error');
+  const obj = { name, email: f.get('email').trim(), phone: f.get('phone').trim(), department: f.get('department').trim(), role: f.get('role'), status: f.get('status'), updatedAt: now() };
+  if (editId) {
+    const idx = data.findIndex(x => x.id === editId);
+    if (idx >= 0) { data[idx] = { ...data[idx], ...obj }; addLog('Sửa tài khoản', obj.name); }
+  } else {
+    obj.id = uid(); obj.createdAt = now();
+    obj.permissions = ROLES[obj.role]?.permissions || [];
+    data.push(obj);
+    addLog('Thêm tài khoản', obj.name);
+  }
+  DB.saveAccounts(data);
+  hideModal(); renderAccounts(); toast('Đã lưu tài khoản');
+}
+
+function editAccount(id) { showAccountModal(DB.accounts().find(a => a.id === id)); }
+
+function confirmDeleteAccount(id) {
+  const a = DB.accounts().find(x => x.id === id);
+  if (!a) return;
+  showModal(`<h3 class="text-lg font-bold mb-4">Xác nhận xóa</h3><p class="mb-4">Xóa tài khoản <strong>${esc(a.name)}</strong>?</p><div class="flex gap-3"><button class="flex-1 bg-red-600 text-white py-2 rounded-xl font-medium" onclick="deleteAccount('${esc(id)}')">Xóa</button><button class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium" onclick="hideModal()">Hủy</button></div>`);
+}
+
+function deleteAccount(id) {
+  const a = DB.accounts().find(x => x.id === id);
+  if (activeUser && activeUser.id === id) return toast('Không thể xóa tài khoản đang dùng', 'error');
+  addLog('Xóa tài khoản', a?.name);
+  DB.saveAccounts(DB.accounts().filter(x => x.id !== id));
+  hideModal(); renderAccounts(); toast('Đã xóa');
+}
+
+function showPermModal(id) {
+  const a = DB.accounts().find(x => x.id === id);
+  if (!a) return;
+  const perms = a.permissions || ROLES[a.role]?.permissions || [];
+  const permLabels = { dashboard:'Dashboard', products:'Sản phẩm', customers:'Khách hàng', orders:'Đơn hàng', inventory:'Tồn kho', accounts:'Tài khoản', logs:'Nhật ký', reports:'Báo cáo', settings:'Cài đặt', email:'Email', video:'Video HD' };
+  const checks = ALL_PERMISSIONS.map(p => `<label class="flex items-center gap-2 py-1"><input type="checkbox" name="perm" value="${p}" ${perms.includes(p)?'checked':''} class="w-4 h-4"><span class="text-sm">${permLabels[p]}</span></label>`).join('');
+  showModal(`<h3 class="text-lg font-bold mb-4">Phân quyền: ${esc(a.name)}</h3>
+    <form onsubmit="savePerms(event,'${id}')" class="space-y-2">
+      <div class="max-h-60 overflow-y-auto space-y-1">${checks}</div>
+      <div class="flex gap-3 mt-4"><button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-xl font-medium">Lưu quyền</button><button type="button" onclick="hideModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium">Hủy</button></div>
+    </form>`);
+}
+
+function savePerms(e, id) {
+  e.preventDefault();
+  const checked = [...e.target.querySelectorAll('input[name="perm"]:checked')].map(i => i.value);
+  const data = DB.accounts();
+  const idx = data.findIndex(x => x.id === id);
+  if (idx >= 0) {
+    data[idx].permissions = checked;
+    data[idx].role = 'custom';
+    DB.saveAccounts(data);
+    addLog('Cập nhật quyền', data[idx].name);
+    if (activeUser && activeUser.id === id) { activeUser = data[idx]; buildSidebarNav(); }
+  }
+  hideModal(); renderAccounts(); toast('Đã cập nhật quyền');
+}
+
+// === LOGS ===
+let logPage = 1;
+function renderLogs() {
+  let logs = DB.logs();
+  const userFilter = document.getElementById('log-user-filter').value;
+  const dateFilter = document.getElementById('log-date-filter').value;
+  if (userFilter) logs = logs.filter(l => l.userId === userFilter);
+  if (dateFilter) logs = logs.filter(l => l.timestamp.startsWith(dateFilter));
+  const accounts = DB.accounts();
+  const sel = document.getElementById('log-user-filter'); const val = sel.value;
+  sel.innerHTML = '<option value="">Tất cả nhân viên</option>' + accounts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join(''); sel.value = val;
+  const total = logs.length; const pages = Math.ceil(total/20)||1;
+  if (logPage > pages) logPage = pages;
+  if (logPage < 1) logPage = 1;
+  const slice = logs.slice((logPage-1)*20, logPage*20);
+  document.getElementById('log-table-body').innerHTML = slice.map(l => {
+    const dt = new Date(l.timestamp);
+    const timeStr = dt.toLocaleDateString('vi-VN') + ' ' + dt.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    return `<tr class="border-t border-[var(--border)]"><td class="px-4 py-3 text-sm">${timeStr}</td><td class="px-4 py-3 font-medium">${esc(l.user)}</td><td class="px-4 py-3">${esc(l.action)}</td><td class="px-4 py-3 text-sm opacity-70">${esc(l.detail||'')}</td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="px-4 py-8 text-center opacity-50">Chưa có lịch sử</td></tr>';
+  document.getElementById('log-pagination').innerHTML = `<span class="text-sm">Trang ${logPage}/${pages} (${total} bản ghi)</span><div class="space-x-2"><button class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-sm" onclick="logPage=Math.max(1,logPage-1);renderLogs()">‹</button><button class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-sm" onclick="logPage=Math.min(${pages},logPage+1);renderLogs()">›</button></div>`;
+}
+
+// === PRODUCTS ===
+let productSort = { key: 'name', asc: true };
+let productPage = 1;
+const PAGE_SIZE = 10;
+function calcCost(p) { return (Number(p.importPrice)||0)+(Number(p.ship)||0)+(Number(p.packing)||0)+(Number(p.otherCost)||0); }
+function calcProfit(p) { return (Number(p.sellPrice)||0)-calcCost(p); }
+function calcProfitPct(p) { const c=calcCost(p); return c?((calcProfit(p)/c)*100):0; }
+function profitClass(p) { const pct=calcProfitPct(p); if(pct>=20)return'profit-high';if(pct>=0)return'profit-mid';return'profit-loss'; }
+function sortProducts(key) { if(productSort.key===key)productSort.asc=!productSort.asc;else{productSort.key=key;productSort.asc=true;}renderProducts(); }
+
+function renderProducts() {
+  const cats=[...new Set(DB.products().map(p=>p.category).filter(Boolean))];
+  const sel=document.getElementById('product-category-filter');const val=sel.value;
+  sel.innerHTML='<option value="">Tất cả loại</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');sel.value=val;
+  let data=DB.products();
+  const q=(document.getElementById('product-search')?.value||'').toLowerCase();
+  const cat=document.getElementById('product-category-filter')?.value||'';
+  if(q)data=data.filter(p=>p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q));
+  if(cat)data=data.filter(p=>p.category===cat);
+  data.sort((a,b)=>{let av=a[productSort.key],bv=b[productSort.key];if(productSort.key==='cost'){av=calcCost(a);bv=calcCost(b);}if(productSort.key==='profit'){av=calcProfit(a);bv=calcProfit(b);}if(typeof av==='string')return productSort.asc?av.localeCompare(bv):bv.localeCompare(av);return productSort.asc?(av||0)-(bv||0):(bv||0)-(av||0);});
+  const total=data.length;const pages=Math.ceil(total/PAGE_SIZE)||1;if(productPage>pages)productPage=pages;if(productPage<1)productPage=1;
+  const slice=data.slice((productPage-1)*PAGE_SIZE,productPage*PAGE_SIZE);
+  document.getElementById('product-table-body').innerHTML=slice.map(p=>`<tr class="border-t border-[var(--border)] hover:bg-blue-50/50 ${(p.stock||0)<=0?'low-stock':''}"><td class="px-4 py-3 font-medium">${esc(p.name)}</td><td class="px-4 py-3 text-xs">${esc(p.category||'')}</td><td class="px-4 py-3 text-xs">${esc(p.unit||'cái')}</td><td class="px-4 py-3 text-right">${fmt(p.importPrice)}</td><td class="px-4 py-3 text-right">${fmt(calcCost(p))}</td><td class="px-4 py-3 text-right">${fmt(p.sellPrice)}</td><td class="px-4 py-3 text-right ${profitClass(p)}">${fmt(calcProfit(p))}</td><td class="px-4 py-3 text-right ${profitClass(p)}">${calcProfitPct(p).toFixed(1)}%</td><td class="px-4 py-3 text-right ${(p.stock||0)<=(p.minStock||5)?'text-red-600 font-bold':''}">${p.stock||0}</td><td class="px-4 py-3 text-center space-x-1"><button class="text-blue-600 hover:underline text-xs" onclick="editProduct('${esc(p.id)}')">Sửa</button><button class="text-red-600 hover:underline text-xs" onclick="confirmDeleteProduct('${esc(p.id)}')">Xóa</button></td></tr>`).join('')||'<tr><td colspan="9" class="px-4 py-8 text-center opacity-50">Chưa có sản phẩm</td></tr>';
+  document.getElementById('product-pagination').innerHTML=`<span class="text-sm">Trang ${productPage}/${pages} (${total} SP)</span><div class="space-x-2"><button class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-sm" onclick="productPage=Math.max(1,productPage-1);renderProducts()">‹</button><button class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-sm" onclick="productPage=Math.min(${pages},productPage+1);renderProducts()">›</button></div>`;
+}
+
+function formatPriceInput(input) { input.value = input.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+function showProductModal(product) {
+  const p=product||{name:'',code:'',category:'',unit:'cái',importPrice:0,sellPrice:0,ship:0,packing:0,otherCost:0,stock:0,minStock:5,note:''};const isEdit=!!product;
+  showModal(`<h3 class="text-lg font-bold mb-4">${isEdit?'Sửa':'Thêm'} sản phẩm</h3><form onsubmit="saveProduct(event,${isEdit?`'${p.id}'`:'null'})" class="space-y-3"><input name="name" value="${esc(p.name)}" placeholder="Tên sản phẩm *" required class="w-full px-3 py-2 rounded-xl"><div class="grid grid-cols-3 gap-3"><input name="code" value="${esc(p.code||'')}" placeholder="Mã SP" class="px-3 py-2 rounded-xl"><input name="category" value="${esc(p.category||'')}" placeholder="Loại" class="px-3 py-2 rounded-xl"><input name="unit" value="${esc(p.unit||'cái')}" placeholder="Đơn vị: cái, kg, túi..." class="px-3 py-2 rounded-xl"></div><div class="grid grid-cols-2 gap-3"><div><label class="text-xs">Giá nhập</label><input name="importPrice" type="text" inputmode="numeric" value="${fmt(p.importPrice)}" oninput="formatPriceInput(this)" class="w-full px-3 py-2 rounded-xl"></div><div><label class="text-xs">Giá bán</label><input name="sellPrice" type="text" inputmode="numeric" value="${fmt(p.sellPrice)}" oninput="formatPriceInput(this)" class="w-full px-3 py-2 rounded-xl"></div></div><div class="grid grid-cols-3 gap-3"><div><label class="text-xs">Ship</label><input name="ship" type="number" min="0" value="${p.ship||0}" class="w-full px-3 py-2 rounded-xl"></div><div><label class="text-xs">Đóng gói</label><input name="packing" type="number" min="0" value="${p.packing||0}" class="w-full px-3 py-2 rounded-xl"></div><div><label class="text-xs">Khác</label><input name="otherCost" type="number" min="0" value="${p.otherCost||0}" class="w-full px-3 py-2 rounded-xl"></div></div><div class="grid grid-cols-2 gap-3"><div><label class="text-xs">Tồn</label><input name="stock" type="number" min="0" value="${p.stock||0}" class="w-full px-3 py-2 rounded-xl"></div><div><label class="text-xs">Tồn tối thiểu</label><input name="minStock" type="number" min="0" value="${p.minStock||5}" class="w-full px-3 py-2 rounded-xl"></div></div><div class="flex gap-3"><button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-xl font-medium">Lưu</button><button type="button" onclick="hideModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium">Hủy</button></div></form>`);
+}
+
+function saveProduct(e,editId){
+  e.preventDefault();const f=new FormData(e.target);
+  const name=f.get('name').trim();if(!name)return toast('Vui lòng nhập tên','error');
+  const priceValue = key => Math.max(0, Number(String(f.get(key)||'0').replace(/\./g,'')) || 0);
+  const data=DB.products();
+  // Prevent duplicate product name
+  const dup=data.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.id!==editId);
+  if(dup)return toast('Sản phẩm đã tồn tại','error');
+  const obj={name,code:f.get('code').trim(),category:f.get('category').trim(),unit:(f.get('unit')||'cái').trim()||'cái',importPrice:priceValue('importPrice'),sellPrice:priceValue('sellPrice'),ship:Math.max(0,Number(f.get('ship'))||0),packing:Math.max(0,Number(f.get('packing'))||0),otherCost:Math.max(0,Number(f.get('otherCost'))||0),stock:Math.max(0,Number(f.get('stock'))||0),minStock:Math.max(0,Number(f.get('minStock'))||5),updatedAt:now()};
+  if(editId){const idx=data.findIndex(p=>p.id===editId);if(idx>=0)data[idx]={...data[idx],...obj};addLog('Sửa sản phẩm',obj.name);}else{obj.id=uid();obj.createdAt=now();data.push(obj);addLog('Thêm sản phẩm',obj.name);}
+  DB.saveProducts(data);hideModal();renderProducts();toast('Đã lưu sản phẩm');
+}
+
+function editProduct(id){showProductModal(DB.products().find(p=>p.id===id));}
+
+function confirmDeleteProduct(id){const p=DB.products().find(x=>x.id===id);if(!p)return;showModal(`<h3 class="text-lg font-bold mb-4">Xác nhận xóa</h3><p class="mb-4">Xóa <strong>${esc(p.name)}</strong>?</p><div class="flex gap-3"><button class="flex-1 bg-red-600 text-white py-2 rounded-xl font-medium" onclick="deleteProduct('${esc(id)}')">Xóa</button><button class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium" onclick="hideModal()">Hủy</button></div>`);}
+
+function deleteProduct(id){const p=DB.products().find(x=>x.id===id);addLog('Xóa sản phẩm',p?.name);DB.saveProducts(DB.products().filter(x=>x.id!==id));hideModal();renderProducts();toast('Đã xóa');}
+
+// === CUSTOMERS ===
+let customerPage=1;
+function renderCustomers(){
+  const sources=[...new Set(DB.customers().map(c=>c.source).filter(Boolean))];const sel=document.getElementById('customer-source-filter');const val=sel.value;sel.innerHTML='<option value="">Tất cả nguồn</option>'+sources.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');sel.value=val;
+  let data=DB.customers();const q=(document.getElementById('customer-search')?.value||'').toLowerCase();const src=document.getElementById('customer-source-filter')?.value||'';
+  if(q)data=data.filter(c=>c.name.toLowerCase().includes(q)||(c.phone||'').includes(q));if(src)data=data.filter(c=>c.source===src);
+  const orders=DB.orders();const total=data.length;const pages=Math.ceil(total/PAGE_SIZE)||1;if(customerPage>pages)customerPage=pages;if(customerPage<1)customerPage=1;
+  const slice=data.slice((customerPage-1)*PAGE_SIZE,customerPage*PAGE_SIZE);
+  document.getElementById('customer-table-body').innerHTML=slice.map(c=>{const cOrders=orders.filter(o=>o.customerId===c.id&&o.status!=='cancelled');const totalSpent=cOrders.reduce((s,o)=>s+(o.total||0),0);return`<tr class="border-t border-[var(--border)]"><td class="px-4 py-3 font-medium">${esc(c.name)}</td><td class="px-4 py-3">${esc(c.phone||'')}</td><td class="px-4 py-3">${esc(c.email||'')}</td><td class="px-4 py-3">${esc(c.source||'')}</td><td class="px-4 py-3 text-xs">${esc(c.address||'')}</td><td class="px-4 py-3 text-right">${cOrders.length}</td><td class="px-4 py-3 text-right">${fmt(totalSpent)}</td><td class="px-4 py-3 text-center space-x-1"><button class="text-blue-600 hover:underline text-xs" onclick="editCustomer('${esc(c.id)}')">Sửa</button><button class="text-red-600 hover:underline text-xs" onclick="confirmDeleteCustomer('${esc(c.id)}')">Xóa</button></td></tr>`;}).join('')||'<tr><td colspan="8" class="px-4 py-8 text-center opacity-50">Chưa có khách hàng</td></tr>';
+  document.getElementById('customer-pagination').innerHTML=`<span class="text-sm">Trang ${customerPage}/${pages} (${total} KH)</span><div class="space-x-2"><button class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-sm" onclick="customerPage=Math.max(1,customerPage-1);renderCustomers()">‹</button><button class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-sm" onclick="customerPage=Math.min(${pages},customerPage+1);renderCustomers()">›</button></div>`;
+}
+
+function showCustomerModal(cust){const c=cust||{name:'',phone:'',email:'',address:'',source:''};const isEdit=!!cust;showModal(`<h3 class="text-lg font-bold mb-4">${isEdit?'Sửa':'Thêm'} khách hàng</h3><form onsubmit="saveCustomer(event,${isEdit?`'${c.id}'`:'null'})" class="space-y-3"><input name="name" value="${esc(c.name)}" placeholder="Họ tên *" required class="w-full px-3 py-2 rounded-xl"><div class="grid grid-cols-2 gap-3"><input name="phone" value="${esc(c.phone||'')}" placeholder="SĐT" class="px-3 py-2 rounded-xl"><input name="email" type="email" value="${esc(c.email||'')}" placeholder="Email" class="px-3 py-2 rounded-xl"></div><input name="source" value="${esc(c.source||'')}" placeholder="Nguồn (Facebook, Zalo...)" class="w-full px-3 py-2 rounded-xl"><input name="address" value="${esc(c.address||'')}" placeholder="Địa chỉ" class="w-full px-3 py-2 rounded-xl"><div class="flex gap-3"><button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-xl font-medium">Lưu</button><button type="button" onclick="hideModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium">Hủy</button></div></form>`);}
+
+function saveCustomer(e,editId){
+  e.preventDefault();const f=new FormData(e.target);
+  const name=f.get('name').trim();if(!name)return toast('Vui lòng nhập tên','error');
+  const phone=f.get('phone').trim();
+  const data=DB.customers();
+  // Check duplicate phone
+  if(phone){const dup=data.find(x=>x.phone===phone&&x.id!==editId);if(dup)return toast('SĐT đã tồn tại','error');}
+  const obj={name,phone,email:f.get('email').trim(),address:f.get('address').trim(),source:f.get('source').trim(),updatedAt:now()};
+  if(editId){const idx=data.findIndex(c=>c.id===editId);if(idx>=0)data[idx]={...data[idx],...obj};addLog('Sửa khách hàng',obj.name);}else{obj.id=uid();obj.createdAt=now();data.push(obj);addLog('Thêm khách hàng',obj.name);}
+  DB.saveCustomers(data);hideModal();renderCustomers();toast('Đã lưu');
+}
+
+function editCustomer(id){showCustomerModal(DB.customers().find(c=>c.id===id));}
+function confirmDeleteCustomer(id){const c=DB.customers().find(x=>x.id===id);if(!c)return;showModal(`<h3 class="text-lg font-bold mb-4">Xác nhận xóa</h3><p class="mb-4">Xóa <strong>${esc(c.name)}</strong>?</p><div class="flex gap-3"><button class="flex-1 bg-red-600 text-white py-2 rounded-xl font-medium" onclick="deleteCustomer('${esc(id)}')">Xóa</button><button class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium" onclick="hideModal()">Hủy</button></div>`);}
+function deleteCustomer(id){const c=DB.customers().find(x=>x.id===id);addLog('Xóa khách hàng',c?.name);DB.saveCustomers(DB.customers().filter(x=>x.id!==id));hideModal();renderCustomers();toast('Đã xóa');}
+
+// === ORDERS ===
+let orderItems=[];let orderHistoryPage=1;
+function renderOrderPage(){
+  const customers=DB.customers();const products=DB.products();
+  document.getElementById('order-customer').innerHTML='<option value="">-- Chọn khách --</option>'+customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} - ${esc(c.phone||'')}</option>`).join('');
+  document.getElementById('order-product-select').innerHTML='<option value="">-- Chọn SP --</option>'+products.filter(p=>(p.stock||0)>0).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${fmt(p.sellPrice)}) [${p.stock}]</option>`).join('');
+  renderOrderItems();calcOrder();renderOrderHistory();
+}
+
+function addOrderItem(){
+  const pid=document.getElementById('order-product-select').value;if(!pid)return toast('Chọn sản phẩm','error');
+  const qty=Math.max(1,Number(document.getElementById('order-item-qty').value)||1);
+  const p=DB.products().find(x=>x.id===pid);if(!p)return;
+  if(qty>(p.stock||0))return toast('Vượt tồn kho','error');
+  const existing=orderItems.find(i=>i.productId===pid);
+  if(existing){
+    if(existing.qty+qty>p.stock)return toast('Vượt tồn kho','error');
+    existing.qty+=qty;
+  }else{
+    orderItems.push({productId:pid,name:p.name,price:p.sellPrice,cost:calcCost(p),qty,maxStock:p.stock||0});
+  }
+  document.getElementById('order-item-qty').value=1;
+  renderOrderItems();calcOrder();
+}
+
+function renderOrderItems(){document.getElementById('order-items').innerHTML=orderItems.map((it,i)=>`<div class="flex items-center gap-2 bg-blue-50 rounded-lg p-2 text-sm"><span class="flex-1 truncate">${esc(it.name)}</span><input type="number" min="1" max="${it.maxStock}" value="${it.qty}" class="w-16 px-2 py-1 rounded-lg text-center" onchange="updateOrderItemQty(${i},this.value)"><span class="whitespace-nowrap">${fmt(it.price*it.qty)}</span><button class="text-red-500" onclick="orderItems.splice(${i},1);renderOrderItems();calcOrder()">✕</button></div>`).join('');}
+
+function updateOrderItemQty(idx, val) {
+  const q = Math.max(1, Math.min(Number(val)||1, orderItems[idx].maxStock));
+  orderItems[idx].qty = q;
+  renderOrderItems(); calcOrder();
+}
+
+function calcOrder(){
+  const subtotal=orderItems.reduce((s,i)=>s+i.price*i.qty,0);
+  const discount=Math.max(0,Number(document.getElementById('order-discount').value)||0);
+  const ship=Math.max(0,Number(document.getElementById('order-ship').value)||0);
+  const vatPct=Math.max(0,Math.min(100,Number(document.getElementById('order-vat').value)||0));
+  const vat=Math.round(subtotal*vatPct/100);
+  const total=subtotal-discount+ship+vat;
+  const costTotal=orderItems.reduce((s,i)=>s+i.cost*i.qty,0);
+  document.getElementById('os-subtotal').textContent=fmt(subtotal);
+  document.getElementById('os-discount').textContent=fmt(discount);
+  document.getElementById('os-ship').textContent=fmt(ship);
+  document.getElementById('os-vat').textContent=fmt(vat);
+  document.getElementById('os-total').textContent=fmt(total);
+  document.getElementById('os-profit').textContent=fmt(total-costTotal-ship);
+}
+
+function submitOrder(){
+  if(!orderItems.length)return toast('Chưa chọn sản phẩm','error');
+  const customerId=document.getElementById('order-customer').value;
+  const subtotal=orderItems.reduce((s,i)=>s+i.price*i.qty,0);
+  const discount=Math.max(0,Number(document.getElementById('order-discount').value)||0);
+  const ship=Math.max(0,Number(document.getElementById('order-ship').value)||0);
+  const vatPct=Math.max(0,Number(document.getElementById('order-vat').value)||0);
+  const vat=Math.round(subtotal*vatPct/100);
+  const total=subtotal-discount+ship+vat;
+  const costTotal=orderItems.reduce((s,i)=>s+i.cost*i.qty,0);
+  const profit=total-costTotal-ship;
+  const payment=document.getElementById('order-payment').value;
+  const note=document.getElementById('order-note').value.trim();
+  const order={id:uid(),customerId,items:[...orderItems],subtotal,discount,ship,vat,total,profit,payment,note,date:now(),status:'completed',createdBy:activeUser?activeUser.name:'N/A'};
+  const orders=DB.orders();orders.push(order);DB.saveOrders(orders);
+  // Deduct stock
+  const products=DB.products();
+  orderItems.forEach(it=>{const p=products.find(x=>x.id===it.productId);if(p)p.stock=Math.max(0,(p.stock||0)-it.qty);});
+  DB.saveProducts(products);
+  addLog('Tạo đơn hàng',`#${order.id.slice(-6)} - ${fmt(total)}`);
+  const customer = DB.customers().find(c => c.id === customerId);
+  const orderMailSubject = `Xác nhận đơn hàng #${order.id.slice(-6)}`;
+  const orderMailBody = `Xin chào ${customer?.name || 'Quý khách'},%0D%0A%0D%0AĐơn hàng #${order.id.slice(-6)} của bạn đã được xác nhận thành công.%0D%0ATổng thanh toán: ${fmt(total)} VNĐ.%0D%0A%0D%0ACảm ơn bạn đã mua hàng!`;
+  orderItems=[];
+  document.getElementById('order-discount').value=0;
+  document.getElementById('order-ship').value=0;
+  document.getElementById('order-vat').value=0;
+  document.getElementById('order-note').value='';
+  renderOrderPage();
+  showModal(`<h3 class="text-lg font-bold mb-4">Gửi email xác nhận</h3><p class="text-sm mb-4">Đơn hàng <strong>#${esc(order.id.slice(-6))}</strong> đã tạo thành công. Bạn có muốn gửi email xác nhận cho khách hàng không?</p><div class="flex gap-3"><button class="flex-1 bg-blue-600 text-white py-2 rounded-xl font-medium" onclick="window.open('mailto:${encodeURIComponent(customer?.email || '')}?subject=${encodeURIComponent(orderMailSubject)}&body=${orderMailBody}','_blank');hideModal();toast('Đã mở ứng dụng mail')">Gửi email</button><button class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium" onclick="hideModal();toast('Đã tạo đơn hàng!')">Bỏ qua</button></div>`);
+}
+
+function renderOrderHistory(){
+  let orders=DB.orders().slice().reverse();
+  const from=document.getElementById('order-filter-from').value;
+  const to=document.getElementById('order-filter-to').value;
+  const status=document.getElementById('order-status-filter').value;
+  if(from)orders=orders.filter(o=>o.date>=from);
+  if(to)orders=orders.filter(o=>o.date<=to);
+  if(status)orders=orders.filter(o=>o.status===status);
+  const total=orders.length;const pages=Math.ceil(total/PAGE_SIZE)||1;if(orderHistoryPage>pages)orderHistoryPage=pages;if(orderHistoryPage<1)orderHistoryPage=1;
+  const slice=orders.slice((orderHistoryPage-1)*PAGE_SIZE,orderHistoryPage*PAGE_SIZE);
+  const customers=DB.customers();
+  document.getElementById('order-history-body').innerHTML=slice.map(o=>{
+    const c=customers.find(x=>x.id===o.customerId);
+    const statusLabel=o.status==='cancelled'?'<span class="text-red-500">Đã hủy</span>':'<span class="text-green-600">Hoàn thành</span>';
+    const payLabel=o.payment==='transfer'?'CK':o.payment==='cod'?'COD':'TM';
+    return`<tr class="border-t border-[var(--border)] ${o.status==='cancelled'?'opacity-50':''}"><td class="px-4 py-3 text-xs font-mono">${esc(o.id.slice(-6))}</td><td class="px-4 py-3">${esc(c?c.name:'Khách lẻ')}</td><td class="px-4 py-3">${o.date}</td><td class="px-4 py-3">${payLabel}</td><td class="px-4 py-3">${statusLabel}</td><td class="px-4 py-3 text-right">${fmt(o.total)}</td><td class="px-4 py-3 text-right ${(o.profit||0)>=0?'profit-high':'profit-loss'}">${fmt(o.profit)}</td><td class="px-4 py-3 text-center space-x-1"><button class="text-blue-600 text-xs" onclick="viewOrder('${esc(o.id)}')">Chi tiết</button><button class="text-indigo-600 text-xs" onclick="emailOrder('${esc(o.id)}')">Gửi email</button>${o.status!=='cancelled'?`<button class="text-red-500 text-xs" onclick="cancelOrder('${esc(o.id)}')">Hủy</button>`:''}</td></tr>`;
+  }).join('')||'<tr><td colspan="8" class="px-4 py-8 text-center opacity-50">Chưa có đơn hàng</td></tr>';
+  document.getElementById('order-history-pagination').innerHTML=`<span class="text-sm">Trang ${orderHistoryPage}/${pages} (${total} đơn)</span><div class="space-x-2"><button class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-sm" onclick="orderHistoryPage=Math.max(1,orderHistoryPage-1);renderOrderHistory()">‹</button><button class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-sm" onclick="orderHistoryPage=Math.min(${pages},orderHistoryPage+1);renderOrderHistory()">›</button></div>`;
+}
+
+function emailOrder(id){
+  const o=DB.orders().find(x=>x.id===id);if(!o)return;
+  const customer=DB.customers().find(c=>c.id===o.customerId);
+  if(!customer?.email)return toast('Khách hàng chưa có email','error');
+  const subject=`Xác nhận đơn hàng #${o.id.slice(-6)}`;
+  const body=`Xin chào ${customer.name||'Quý khách'},\n\nĐơn hàng #${o.id.slice(-6)} của bạn đã được xác nhận thành công.\nTổng thanh toán: ${fmt(o.total)} VNĐ.\n\nCảm ơn bạn đã mua hàng!`;
+  window.open(`mailto:${encodeURIComponent(customer.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,'_blank');
+  addLog('Gửi email đơn hàng',`#${o.id.slice(-6)} - ${customer.email}`);
+  toast('Đã mở ứng dụng mail');
+}
+
+function viewOrder(id){
+  const o=DB.orders().find(x=>x.id===id);if(!o)return;
+  const c=DB.customers().find(x=>x.id===o.customerId);
+  showModal(`<h3 class="text-lg font-bold mb-4">Chi tiết đơn #${esc(o.id.slice(-6))}</h3><div class="space-y-2 text-sm"><p><strong>Khách:</strong> ${esc(c?c.name:'Khách lẻ')}</p><p><strong>Ngày:</strong> ${o.date}</p><p><strong>Người tạo:</strong> ${esc(o.createdBy||'N/A')}</p><p><strong>Trạng thái:</strong> ${o.status==='cancelled'?'Đã hủy':'Hoàn thành'}</p><p><strong>Ghi chú:</strong> ${esc(o.note||'Không')}</p><hr><table class="w-full text-xs"><thead><tr><th class="text-left py-1">SP</th><th class="text-right py-1">SL</th><th class="text-right py-1">Thành tiền</th></tr></thead><tbody>${(o.items||[]).map(it=>`<tr><td class="py-1">${esc(it.name)}</td><td class="text-right py-1">${it.qty}</td><td class="text-right py-1">${fmt(it.price*it.qty)}</td></tr>`).join('')}</tbody></table><hr><div class="space-y-1"><div class="flex justify-between"><span>Giảm giá:</span><span>${fmt(o.discount)}</span></div><div class="flex justify-between"><span>Ship:</span><span>${fmt(o.ship)}</span></div><div class="flex justify-between"><span>VAT:</span><span>${fmt(o.vat)}</span></div><div class="flex justify-between font-bold"><span>Tổng:</span><span>${fmt(o.total)}</span></div><div class="flex justify-between text-green-600"><span>Lợi nhuận:</span><span>${fmt(o.profit)}</span></div></div></div><button class="w-full mt-4 bg-gray-200 text-gray-700 py-2 rounded-xl" onclick="hideModal()">Đóng</button>`);
+}
+
+function cancelOrder(id){showModal(`<h3 class="text-lg font-bold mb-4">Hủy đơn hàng?</h3><p class="mb-4">Tồn kho sẽ được hoàn lại.</p><div class="flex gap-3"><button class="flex-1 bg-red-600 text-white py-2 rounded-xl font-medium" onclick="doCancelOrder('${esc(id)}')">Hủy đơn</button><button class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium" onclick="hideModal()">Không</button></div>`);}
+
+function doCancelOrder(id){
+  const orders=DB.orders();const o=orders.find(x=>x.id===id);
+  if(!o||o.status==='cancelled'){hideModal();return;}
+  o.status='cancelled';
+  const products=DB.products();
+  (o.items||[]).forEach(it=>{const p=products.find(x=>x.id===it.productId);if(p)p.stock=(p.stock||0)+it.qty;});
+  DB.saveProducts(products);DB.saveOrders(orders);
+  addLog('Hủy đơn hàng',`#${o.id.slice(-6)}`);
+  hideModal();renderOrderHistory();toast('Đã hủy đơn');
+}
+
+// === INVENTORY ===
+function renderInventory(){
+  let products=DB.products();
+  const q=(document.getElementById('inv-search')?.value||'').toLowerCase();
+  const filter=document.getElementById('inv-stock-filter')?.value||'';
+  if(q)products=products.filter(p=>p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q));
+  if(filter==='low')products=products.filter(p=>(p.stock||0)>0&&(p.stock||0)<=(p.minStock||5));
+  if(filter==='out')products=products.filter(p=>(p.stock||0)<=0);
+  if(filter==='ok')products=products.filter(p=>(p.stock||0)>(p.minStock||5));
+  document.getElementById('inv-table-body').innerHTML=products.map(p=>{
+    const sc=(p.stock||0)<=0?'text-red-600 font-bold':(p.stock||0)<=(p.minStock||5)?'text-amber-600 font-semibold':'';
+    return`<tr class="border-t border-[var(--border)]"><td class="px-4 py-3 font-medium">${esc(p.name)}</td><td class="px-4 py-3 text-xs">${esc(p.code||'')}</td><td class="px-4 py-3 text-right ${sc}">${p.stock||0}</td><td class="px-4 py-3 text-right">${fmt((p.stock||0)*(p.importPrice||0))}</td><td class="px-4 py-3 text-center"><button class="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg text-xs font-medium" onclick="showStockModal('${esc(p.id)}')">Nhập thêm</button></td></tr>`;
+  }).join('')||'<tr><td colspan="5" class="px-4 py-8 text-center opacity-50">Không có sản phẩm</td></tr>';
+  const allP=DB.products();
+  const totalStock=allP.reduce((s,p)=>s+(p.stock||0),0);
+  const totalValue=allP.reduce((s,p)=>s+(p.stock||0)*(p.importPrice||0),0);
+  const lowCount=allP.filter(p=>(p.stock||0)<=(p.minStock||5)).length;
+  document.getElementById('inv-summary').innerHTML=`<div class="text-center p-4 bg-blue-50 rounded-xl"><p class="text-2xl font-bold text-blue-600">${fmt(totalStock)}</p><p class="text-sm opacity-70">Tổng tồn</p></div><div class="text-center p-4 bg-green-50 rounded-xl"><p class="text-2xl font-bold text-green-600">${fmt(totalValue)}</p><p class="text-sm opacity-70">Giá trị tồn kho</p></div><div class="text-center p-4 bg-red-50 rounded-xl"><p class="text-2xl font-bold text-red-600">${lowCount}</p><p class="text-sm opacity-70">SP cần nhập</p></div>`;
+}
+
+function showStockModal(id){
+  const p=DB.products().find(x=>x.id===id);if(!p)return;
+  showModal(`<h3 class="text-lg font-bold mb-4">Nhập thêm: ${esc(p.name)}</h3><p class="text-sm mb-3">Tồn hiện tại: <strong>${p.stock||0}</strong></p><form onsubmit="addStock(event,'${esc(id)}')" class="space-y-3"><div><label class="text-xs">Số lượng nhập</label><input name="qty" type="number" min="1" required class="w-full px-3 py-2 rounded-xl"></div><div class="flex gap-3"><button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-xl font-medium">Nhập</button><button type="button" onclick="hideModal()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium">Hủy</button></div></form>`);
+}
+
+function addStock(e,id){
+  e.preventDefault();const qty=Number(new FormData(e.target).get('qty'));
+  if(qty<=0)return toast('Số lượng không hợp lệ','error');
+  const products=DB.products();const p=products.find(x=>x.id===id);
+  if(p)p.stock=(p.stock||0)+qty;
+  DB.saveProducts(products);addLog('Nhập kho',`${p.name} +${qty}`);
+  hideModal();renderInventory();toast(`Đã nhập +${qty}`);
+}
+
+// === DASHBOARD ===
+function renderDashboard(){
+  const orders=DB.orders().filter(o=>o.status!=='cancelled');
+  const today=now();const month=today.slice(0,7);
+  const todayOrders=orders.filter(o=>o.date===today);
+  const monthOrders=orders.filter(o=>o.date.startsWith(month));
+  const revenue=monthOrders.reduce((s,o)=>s+o.total,0);
+  const profit=monthOrders.reduce((s,o)=>s+o.profit,0);
+  const todayRevenue=todayOrders.reduce((s,o)=>s+o.total,0);
+  const todayProfit=todayOrders.reduce((s,o)=>s+o.profit,0);
+  const kpis=[
+    {label:'Doanh thu hôm nay',value:fmt(todayRevenue),sub:`LN: ${fmt(todayProfit)}`,icon:'trending-up',color:'blue'},
+    {label:'Doanh thu tháng',value:fmt(revenue),sub:`${monthOrders.length} đơn`,icon:'wallet',color:'green'},
+    {label:'Lợi nhuận tháng',value:fmt(profit),sub:revenue?`${((profit/revenue)*100).toFixed(1)}%`:'0%',icon:'piggy-bank',color:'purple'},
+    {label:'Sản phẩm',value:DB.products().length,sub:`${DB.products().filter(p=>(p.stock||0)<=0).length} hết hàng`,icon:'package',color:'amber'}
+  ];
+  document.getElementById('kpi-cards').innerHTML=kpis.map(k=>`<div class="card rounded-2xl p-5"><div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 bg-${k.color}-100 text-${k.color}-600 rounded-xl flex items-center justify-center"><i data-lucide="${k.icon}" class="w-5 h-5"></i></div><span class="text-sm opacity-70">${k.label}</span></div><p class="text-2xl font-bold">${k.value}</p><p class="text-xs opacity-50 mt-1">${k.sub}</p></div>`).join('');
+  const recent=orders.slice().reverse().slice(0,5);const customers=DB.customers();
+  document.getElementById('recent-orders').innerHTML=recent.length?recent.map(o=>{const c=customers.find(x=>x.id===o.customerId);return`<div class="flex justify-between items-center p-2 rounded-lg hover:bg-gray-50 text-sm"><span>${esc(c?c.name:'Khách lẻ')}</span><span class="font-medium">${fmt(o.total)}</span></div>`;}).join(''):'<p class="text-sm opacity-50">Chưa có đơn</p>';
+  const lowStock=DB.products().filter(p=>(p.stock||0)<=(p.minStock||5)).slice(0,5);
+  document.getElementById('low-stock-alert').innerHTML=lowStock.length?lowStock.map(p=>`<div class="flex justify-between items-center p-2 rounded-lg text-sm ${(p.stock||0)<=0?'bg-red-50':'bg-amber-50'}"><span>${esc(p.name)}</span><span class="font-bold ${(p.stock||0)<=0?'text-red-600':'text-amber-600'}">${p.stock||0}</span></div>`).join(''):'<p class="text-sm opacity-50">Tồn kho ổn</p>';
+  const newCusts=DB.customers().filter(c=>(c.createdAt||'').startsWith(month)).slice(0,5);
+  document.getElementById('new-customers-month').innerHTML=newCusts.length?newCusts.map(c=>`<div class="flex justify-between items-center p-2 rounded-lg text-sm"><span>${esc(c.name)}</span><span class="text-xs opacity-50">${esc(c.source||'')}</span></div>`).join(''):'<p class="text-sm opacity-50">Chưa có khách mới</p>';
+  lucide.createIcons();drawRevenueChart();
+}
+
+function drawRevenueChart(){
+  const canvas=document.getElementById('revenue-chart');if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.parentElement.clientWidth-48;canvas.height=200;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const orders=DB.orders().filter(o=>o.status!=='cancelled');
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}
+  const values=days.map(d=>orders.filter(o=>o.date===d).reduce((s,o)=>s+o.total,0));
+  const max=Math.max(...values,1);const w=canvas.width,h=canvas.height;const barW=(w-60)/7;
+  ctx.fillStyle='#3b82f6';
+  values.forEach((v,i)=>{const bh=(v/max)*(h-50);ctx.beginPath();ctx.roundRect(40+i*barW+10,h-30-bh,barW-20,bh,6);ctx.fill();});
+  ctx.fillStyle='#64748b';ctx.font='11px DM Sans';ctx.textAlign='center';
+  days.forEach((d,i)=>{ctx.fillText(d.slice(5),40+i*barW+barW/2,h-10);});
+}
+
+// === REPORTS ===
+function switchReportTab(tab, btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  ['overview','products','customers','profit'].forEach(t=>{document.getElementById('report-'+t).classList.toggle('hidden',t!==tab);});
+}
+
+function renderReports(){
+  const orders=DB.orders().filter(o=>o.status!=='cancelled');const products=DB.products();const customers=DB.customers();
+  // Top products by qty
+  const productSales={};orders.forEach(o=>(o.items||[]).forEach(it=>{productSales[it.productId]=(productSales[it.productId]||0)+it.qty;}));
+  const topP=Object.entries(productSales).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('top-products').innerHTML=topP.map(([pid,qty],i)=>{const p=products.find(x=>x.id===pid);return`<div class="flex justify-between items-center py-2 border-b border-[var(--border)]"><span class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">${i+1}</span>${esc(p?p.name:'N/A')}</span><span class="font-semibold">${qty} SP</span></div>`;}).join('')||'<p class="opacity-50">Chưa có dữ liệu</p>';
+  // Top profit products
+  const productProfit={};orders.forEach(o=>(o.items||[]).forEach(it=>{productProfit[it.productId]=(productProfit[it.productId]||0)+(it.price-(it.cost||0))*it.qty;}));
+  const topPP=Object.entries(productProfit).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('top-profit-products').innerHTML=topPP.map(([pid,pr],i)=>{const p=products.find(x=>x.id===pid);return`<div class="flex justify-between items-center py-2 border-b border-[var(--border)]"><span class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-green-100 text-green-700 text-xs flex items-center justify-center font-bold">${i+1}</span>${esc(p?p.name:'N/A')}</span><span class="font-semibold profit-high">${fmt(pr)}</span></div>`;}).join('')||'<p class="opacity-50">Chưa có dữ liệu</p>';
+  // Top customers
+  const custSpend={};orders.forEach(o=>{if(o.customerId)custSpend[o.customerId]=(custSpend[o.customerId]||0)+o.total;});
+  const topC=Object.entries(custSpend).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('top-customers').innerHTML=topC.map(([cid,total],i)=>{const c=customers.find(x=>x.id===cid);return`<div class="flex justify-between items-center py-2 border-b border-[var(--border)]"><span class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">${i+1}</span>${esc(c?c.name:'N/A')}</span><span class="font-semibold">${fmt(total)}</span></div>`;}).join('')||'<p class="opacity-50">Chưa có dữ liệu</p>';
+  // Customer source
+  const sourceCounts={};customers.forEach(c=>{const s=c.source||'Khác';sourceCounts[s]=(sourceCounts[s]||0)+1;});
+  document.getElementById('customer-source-stats').innerHTML=Object.entries(sourceCounts).map(([s,c])=>`<div class="flex justify-between items-center py-2 border-b border-[var(--border)]"><span>${esc(s)}</span><span class="font-semibold">${c} KH</span></div>`).join('')||'<p class="opacity-50">Chưa có dữ liệu</p>';
+  // Payment methods
+  const payStats={cash:0,transfer:0,cod:0};orders.forEach(o=>{payStats[o.payment||'cash']++;});
+  document.getElementById('payment-method-stats').innerHTML=`<div class="space-y-3"><div class="flex justify-between"><span>Tiền mặt</span><span class="font-semibold">${payStats.cash} đơn</span></div><div class="flex justify-between"><span>Chuyển khoản</span><span class="font-semibold">${payStats.transfer} đơn</span></div><div class="flex justify-between"><span>COD</span><span class="font-semibold">${payStats.cod} đơn</span></div></div>`;
+  // Profit analysis
+  const totalRevenue=orders.reduce((s,o)=>s+o.total,0);const totalProfit=orders.reduce((s,o)=>s+(o.profit||0),0);const avgOrder=orders.length?Math.round(totalRevenue/orders.length):0;
+  document.getElementById('profit-analysis').innerHTML=`<div class="text-center p-4 bg-blue-50 rounded-xl"><p class="text-2xl font-bold text-blue-600">${fmt(totalRevenue)}</p><p class="text-sm opacity-70">Tổng doanh thu</p></div><div class="text-center p-4 bg-green-50 rounded-xl"><p class="text-2xl font-bold text-green-600">${fmt(totalProfit)}</p><p class="text-sm opacity-70">Tổng lợi nhuận</p></div><div class="text-center p-4 bg-purple-50 rounded-xl"><p class="text-2xl font-bold text-purple-600">${fmt(avgOrder)}</p><p class="text-sm opacity-70">TB/đơn hàng</p></div>`;
+  drawMonthlyChart();
+}
+
+function drawMonthlyChart(){
+  const canvas=document.getElementById('monthly-chart');if(!canvas)return;
+  const ctx=canvas.getContext('2d');canvas.width=canvas.parentElement.clientWidth-48;canvas.height=200;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const orders=DB.orders().filter(o=>o.status!=='cancelled');
+  const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setMonth(d.getMonth()-i);months.push(d.toISOString().slice(0,7));}
+  const revenues=months.map(m=>orders.filter(o=>o.date.startsWith(m)).reduce((s,o)=>s+o.total,0));
+  const max=Math.max(...revenues,1);const w=canvas.width,h=canvas.height;const barW=(w-60)/6;
+  revenues.forEach((v,i)=>{ctx.fillStyle='#93c5fd';const bh=(v/max)*(h-50);ctx.beginPath();ctx.roundRect(40+i*barW+5,h-30-bh,barW-10,bh,4);ctx.fill();});
+  ctx.fillStyle='#64748b';ctx.font='11px DM Sans';ctx.textAlign='center';
+  months.forEach((m,i)=>{ctx.fillText(m.slice(5),40+i*barW+barW/2,h-10);});
+}
+
+// === SETTINGS ===
+function toggleDark(){const dark=document.getElementById('dark-toggle').checked;document.body.classList.toggle('dark',dark);document.body.classList.toggle('light',!dark);localStorage.setItem('darkMode',dark);}
+function loadSettings(){const info=DB.storeInfo();document.getElementById('store-name').value=info.name||'';document.getElementById('store-phone').value=info.phone||'';document.getElementById('store-address').value=info.address||'';}
+function saveStoreInfo(){DB.saveStoreInfo({name:document.getElementById('store-name').value.trim(),phone:document.getElementById('store-phone').value.trim(),address:document.getElementById('store-address').value.trim()});addLog('Cập nhật cửa hàng','');toast('Đã lưu');}
+
+function backupData(){
+  const data={accounts:DB.accounts(),products:DB.products(),customers:DB.customers(),orders:DB.orders(),activityLogs:DB.logs(),storeInfo:DB.storeInfo()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`backup_${now()}.json`;a.click();
+  URL.revokeObjectURL(a.href);
+  addLog('Sao lưu dữ liệu','');toast('Đã tải backup');
+}
+
+function restoreData(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(data.accounts)DB.saveAccounts(data.accounts);
+      if(data.products)DB.saveProducts(data.products);
+      if(data.customers)DB.saveCustomers(data.customers);
+      if(data.orders)DB.saveOrders(data.orders);
+      if(data.activityLogs)DB.saveLogs(data.activityLogs);
+      if(data.storeInfo)DB.saveStoreInfo(data.storeInfo);
+      addLog('Khôi phục dữ liệu','');toast('Đã khôi phục!');navigate(currentPage);
+    }catch{toast('File không hợp lệ','error');}
+  };reader.readAsText(file);
+  e.target.value='';
+}
+
+function exportCSV(){
+  const products=DB.products();const header='Tên,Mã,Loại,Giá nhập,Giá bán,Tồn\n';
+  const rows=products.map(p=>`"${p.name}","${p.code||''}","${p.category||''}","${p.unit||'cái'}",${p.importPrice},${p.sellPrice},${p.stock||0}`).join('\n');
+  const blob=new Blob(['\uFEFF'+header+rows],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`products_${now()}.csv`;a.click();
+  URL.revokeObjectURL(a.href);toast('Đã xuất CSV');
+}
+
+function exportOrdersCSV(){
+  const orders=DB.orders();const customers=DB.customers();
+  const header='Mã đơn,Khách,Ngày,Tổng,Lợi nhuận,Trạng thái\n';
+  const rows=orders.map(o=>{const c=customers.find(x=>x.id===o.customerId);return`"${o.id}","${c?c.name:'Khách lẻ'}","${o.date}",${o.total},${o.profit||0},"${o.status}"`;}).join('\n');
+  const blob=new Blob(['\uFEFF'+header+rows],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`orders_${now()}.csv`;a.click();
+  URL.revokeObjectURL(a.href);toast('Đã xuất');
+}
+
+function showClearDataConfirm(){showModal(`<h3 class="text-lg font-bold mb-4 text-red-600">Xóa toàn bộ dữ liệu?</h3><p class="mb-4">Không thể hoàn tác!</p><div class="flex gap-3"><button class="flex-1 bg-red-600 text-white py-2 rounded-xl font-medium" onclick="clearAllData()">Xóa hết</button><button class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-xl font-medium" onclick="hideModal()">Hủy</button></div>`);}
+
+function clearAllData(){DB.saveAccounts([]);DB.saveProducts([]);DB.saveCustomers([]);DB.saveOrders([]);DB.saveLogs([]);hideModal();lockApp();toast('Đã xóa toàn bộ');}
+
+// === MIGRATION ===
+function migrateEmployeesToAccounts() {
+  if (DB.accounts().length > 0) return;
+  const oldEmps = DB.get('employees');
+  if (oldEmps.length > 0) {
+    const accounts = oldEmps.map(e => ({
+      ...e, email: e.email || '', status: 'active',
+      role: e.role === 'admin' ? 'owner' : 'sales',
+      permissions: e.role === 'admin' ? ALL_PERMISSIONS : ROLES.sales.permissions
+    }));
+    DB.saveAccounts(accounts);
+  }
+}
+
+// === INIT ===
+document.addEventListener('DOMContentLoaded', () => {
+  lucide.createIcons();
+  if (localStorage.getItem('darkMode') === 'true') { document.getElementById('dark-toggle').checked = true; document.body.classList.add('dark'); document.body.classList.remove('light'); }
+  migrateEmployeesToAccounts();
+  if (DB.accounts().length === 0) {
+    const owner = { id: uid(), name: 'Admin', email: '', phone: '', department: 'Quản lý', role: 'owner', status: 'active', permissions: ALL_PERMISSIONS, createdAt: now() };
+    DB.saveAccounts([owner]);
+  }
+  renderAccountScreen();
+});
+  </script>
+ 
+</body></html>
